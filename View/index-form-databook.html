@@ -287,7 +287,7 @@
       <p class="hint" style="margin:10px 0 4px">Complementar (vai no book logo depois do procedimento acima):</p>
       <label class="choice">
         <input type="checkbox" name="procExtra" value="Jotun-Guia-Aplicacao-JF750XT">
-        <div class="label-info"><div class="label-main">Guia de Aplicação Jotun Jotachar JF750 XT (Jun/2024)</div><div class="label-sub">Aplicação do PPCI - ao marcar, já seleciona o Certificado Jotachar na Ficha Técnica (etapa 8)</div></div>
+        <div class="label-info"><div class="label-main">Guia de Aplicação Jotun Jotachar JF750 XT (Jun/2024)</div><div class="label-sub">Aplicação do PPCI - ao marcar, já seleciona o Certificado Jotachar (lote novo) na Ficha Técnica (etapa 8)</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
     </div>
@@ -320,7 +320,12 @@
       </label>
       <label class="choice">
         <input type="checkbox" name="ficha" value="Jotun-Jotachar">
-        <div class="label-info"><div class="label-main">Certificado Jotun Jotachar (Venc. 01/10/2026)</div><div class="label-sub">PPCI - Jotachar JF750</div></div>
+        <div class="label-info"><div class="label-main">Certificado Jotun Jotachar (Venc. 01/10/2026)</div><div class="label-sub">PPCI - Jotachar JF750 - lote antigo</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="Jotun-Jotachar-2027">
+        <div class="label-info"><div class="label-main">Certificado Jotun Jotachar (Venc. 22/10/2027)</div><div class="label-sub">PPCI - Jotachar JF750 XT - lote novo (Comp. A lote 4251738, Comp. B lote 4251858)</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
       <label class="choice">
@@ -750,15 +755,20 @@
     cb.addEventListener('change', atualizarPfpIndicador);
   });
 
-  // Guia de Aplicação do Jotachar (etapa 7): marcar/desmarcar o guia marca/desmarca o Certificado Jotachar na ficha técnica (PPCI)
+  // Guia de Aplicação do Jotachar (etapa 7): ao marcar, seleciona o certificado Jotachar do lote novo na ficha técnica (PPCI),
+  // a menos que um dos certificados (lote antigo ou novo) já esteja marcado; ao desmarcar o guia, desmarca os certificados Jotachar
   const guiaJotachar = document.querySelector('input[name="procExtra"][value="Jotun-Guia-Aplicacao-JF750XT"]');
-  const jotachar = document.querySelector('input[name="ficha"][value="Jotun-Jotachar"]');
-  if (jotachar && guiaJotachar) guiaJotachar.addEventListener('change', () => { jotachar.checked = guiaJotachar.checked; jotachar.dispatchEvent(new Event('change', { bubbles: true })); });
+  const certsJotachar = [...document.querySelectorAll('input[name="ficha"][value^="Jotun-Jotachar"]')];
+  const loteNovo = document.querySelector('input[name="ficha"][value="Jotun-Jotachar-2027"]');
+  if (guiaJotachar && loteNovo) guiaJotachar.addEventListener('change', () => {
+    const alvo = guiaJotachar.checked ? (certsJotachar.some(c => c.checked) ? [] : [loteNovo]) : certsJotachar.filter(c => c.checked);
+    alvo.forEach(c => { c.checked = guiaJotachar.checked; c.dispatchEvent(new Event('change', { bubbles: true })); });
+  });
 
   function atualizarPfpIndicador(){
     const el = document.getElementById('pfpAutoIndicador');
     if (!el) return;
-    const jotunMarcado = !!document.querySelector('input[name="ficha"][value="Jotun-Jotachar"]:checked');
+    const jotunMarcado = !!document.querySelector('input[name="ficha"][value^="Jotun-Jotachar"]:checked');
     el.textContent = jotunMarcado ? 'SIM' : 'NÃO';
     el.style.color = jotunMarcado ? 'var(--team-blue)' : 'var(--muted)';
   }
@@ -782,7 +792,7 @@
     const linha    = matchTag ? matchTag[1].trim() : '';
 
     // Jotun: opcional
-    const jotunMarcado = !!document.querySelector('input[name="ficha"][value="Jotun-Jotachar"]:checked');
+    const jotunMarcado = !!document.querySelector('input[name="ficha"][value^="Jotun-Jotachar"]:checked');
 
     // PDA: parte antes do primeiro " - " (ex: "25-0206232 - venc. 24/04/2030" → "25-0206232")
     const pdaVal = (document.getElementById('cgPDA') || {}).value || '';

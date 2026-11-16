@@ -1758,7 +1758,7 @@ async function desenhaCertificadoGarantia(pdf, fontReg, fontBold, logoTeamPng, o
   y -= 2;
 
   // PFP e' automatico: decorre da selecao do Certificado Jotun Jotachar na Ficha Tecnica
-  const pfp = ov.pfp || (document.querySelector('input[name="ficha"][value="Jotun-Jotachar"]:checked') ? 'SIM' : 'NAO');
+  const pfp = ov.pfp || (document.querySelector('input[name="ficha"][value^="Jotun-Jotachar"]:checked') ? 'SIM' : 'NAO');
   const simMark = pfp === 'SIM' ? '( X )' : '(   )';
   const naoMark = pfp !== 'SIM' ? '( X )' : '(   )';
   const esp = val('cgPfpEsp');

@@ -58,7 +58,7 @@ function listarPendencias(){
   add(E, 'Foto depois da execução',    !STATE.fotoDepois);
   // Nome do responsável e assinatura: preenchidos depois de gerar o book, não entram na checagem
   // PFP so e' exigido quando ha PPCI (Jotachar selecionado)
-  if(document.querySelector('input[name="ficha"][value="Jotun-Jotachar"]:checked')){
+  if(document.querySelector('input[name="ficha"][value^="Jotun-Jotachar"]:checked')){
     add(E, 'Espessura do PFP',         _vazio('cgPfpEsp'));
     add(E, 'Comprimento do PFP',       _vazio('cgPfpComp'));
   }
