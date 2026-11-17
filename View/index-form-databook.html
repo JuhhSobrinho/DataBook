@@ -319,8 +319,8 @@
         <span class="badge badge-gray">Embutido</span>
       </label>
       <label class="choice">
-        <input type="checkbox" name="ficha" value="Jotun-Jotachar">
-        <div class="label-info"><div class="label-main">Certificado Jotun Jotachar (Venc. 01/10/2026)</div><div class="label-sub">PPCI - Jotachar JF750 - lote antigo</div></div>
+        <input type="checkbox" name="ficha" value="Jotun-Jotachar-2027-02">
+        <div class="label-info"><div class="label-main">Certificado Jotun Jotachar (Reval. 12/02/2027 e 13/02/2027)</div><div class="label-sub">PPCI - Jotachar JF750 XT - lote anterior (Comp. A lote 3813058, Comp. B lote 3813298)</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
       <label class="choice">
@@ -756,7 +756,7 @@
   });
 
   // Guia de Aplicação do Jotachar (etapa 7): ao marcar, seleciona o certificado Jotachar do lote novo na ficha técnica (PPCI),
-  // a menos que um dos certificados (lote antigo ou novo) já esteja marcado; ao desmarcar o guia, desmarca os certificados Jotachar
+  // a menos que um dos certificados (lote anterior ou novo) já esteja marcado; ao desmarcar o guia, desmarca os certificados Jotachar
   const guiaJotachar = document.querySelector('input[name="procExtra"][value="Jotun-Guia-Aplicacao-JF750XT"]');
   const certsJotachar = [...document.querySelectorAll('input[name="ficha"][value^="Jotun-Jotachar"]')];
   const loteNovo = document.querySelector('input[name="ficha"][value="Jotun-Jotachar-2027"]');
