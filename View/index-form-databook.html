@@ -421,7 +421,10 @@
         <div class="field"><label>Temperatura de projeto (C)</label><input type="text" id="cgTProj" placeholder="75"></div>
         <div class="field"><label>Temperatura de operacao (C)</label><input type="text" id="cgTOper" placeholder="40"></div>
         <div class="field"><label>Vida util do reparo (anos)</label><input type="text" id="cgVida" value="20"></div>
-        <div class="field"><label>Garantia contratual (anos)</label><input type="text" id="cgGarantia" value="5"></div>
+        <div class="field"><label>Garantia contratual (anos)</label><input type="text" id="cgGarantia" value="5">
+          <label class="checkbox-inline" style="margin-top:6px"><input type="checkbox" id="cgSemGarantia"> <span style="font-size:12.5px">Serviço sem garantia contratual</span></label>
+          <small class="hint" style="margin-top:2px">Reparo emergencial ou local sem preparo adequado: o certificado informa que não há garantia e mantém a vida útil projetada.</small>
+        </div>
       </div>
       <small id="memorialNota" class="hint" style="display:none;margin-top:4px"></small>
       <hr class="divider">
@@ -677,6 +680,10 @@
     el.classList.toggle('campo-sincronizado', !!valor);
     if (dispararInput) el.dispatchEvent(new Event('input'));
   }
+
+  // Sem garantia contratual: a caixa desabilita o campo de anos (o certificado passa a dizer que não há garantia)
+  const semGarantiaEl = document.getElementById('cgSemGarantia');
+  if (semGarantiaEl) semGarantiaEl.addEventListener('change', () => { document.getElementById('cgGarantia').disabled = semGarantiaEl.checked; });
 
   // Remove visual de sincronizado quando o usuário edita manualmente
   ['cgCliente','cgTeam','cgContrato','cgPlaqueta','cgPO','cgData','cgTag','cgDescricao','cgSerial','cgVida','cgGarantia','cgPProj','cgPOper','cgTProj','cgTOper'].forEach(id => {
