@@ -148,7 +148,7 @@ async function restaurarRascunho(estado, opts = {}){
   }
 
   // Sem garantia contratual (certificado)
-  if($('cgSemGarantia')){ $('cgSemGarantia').checked=!!estado.semGarantia; $('cgSemGarantia').dispatchEvent(new Event('change')); }
+  if($('cgSemGarantia')){ $('cgSemGarantia').checked=!!estado.semGarantia; $('cgSemGarantia').dispatchEvent(new CustomEvent('change', { detail: { restaurando: true } })); }
 
   // Procedimentos complementares (ex.: guia de aplicacao do PPCI)
   document.querySelectorAll('input[name=procExtra]').forEach(el=>{ el.checked=(estado.procExtras||[]).includes(el.value); });
