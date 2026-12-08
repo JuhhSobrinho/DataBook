@@ -33,10 +33,12 @@ function listarPendencias(){
   add('3 · Solicitação de Serviço',   'PDF da Solicitação de Serviço',  !STATE.uploads.ss);
   add('4 · Relatório Diário',         'PDF do Relatório Diário (RDO)',  !STATE.uploads.rdo);
   add('5 · Relatório de Execução',    'PDF do Relatório de Execução (RDE)', !STATE.uploads.rel);
-  add('6 · Projeto / Memorial',       'PDF do Projeto / Memorial de cálculo', !STATE.uploads.mem);
+  // Serviço sem garantia: o book sai sem Projeto e sem PDA (ABS / Type Approval), então não são cobrados
+  const semGarantia = !!(document.getElementById('cgSemGarantia') || {}).checked;
+  add('6 · Projeto / Memorial',       'PDF do Projeto / Memorial de cálculo', !semGarantia && !STATE.uploads.mem);
   add('7 · Procedimentos', 'Procedimento',                         !document.querySelector('input[name=proc]:checked'));
   add('8 · Fichas Técnicas', 'Nenhuma ficha técnica selecionada',  !document.querySelector('input[name=ficha]:checked'));
-  add('9 · PDA',         'Nenhum certificado PDA selecionado',     !document.querySelector('input[name=pda]:checked'));
+  add('9 · PDA',         'Nenhum certificado PDA selecionado',     !semGarantia && !document.querySelector('input[name=pda]:checked'));
   add('10 · Avaliação de Risco', 'PDF da Avaliação de Risco',      !STATE.uploads.arpt);
 
   const E = '11 · Certificado';

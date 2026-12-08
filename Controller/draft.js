@@ -37,7 +37,7 @@ function coletarRascunho(opts = {}){
       cgContrato: $('cgContrato').value, cgPO: $('cgPO').value, cgTeam: $('cgTeam').value,
       cgPlaqueta: ($('cgPlaqueta')||{value:''}).value, cgSerial: $('cgSerial').value,
       cgPDA: $('cgPDA').value, cgDescricao: $('cgDescricao').value,
-      cgTag: $('cgTag').value, cgNormas: $('cgNormas').value,
+      cgTag: $('cgTag').value, cgNormas: $('cgNormas').value, cgAbsText: ($('cgAbsText')||{value:'SIM'}).value,
       cgPProj: $('cgPProj').value, cgPOper: $('cgPOper').value,
       cgTProj: $('cgTProj').value, cgTOper: $('cgTOper').value,
       cgVida: $('cgVida').value, cgGarantia: $('cgGarantia').value,

@@ -298,6 +298,32 @@
     <p class="hint">Selecione uma ou mais fichas tecnicas dos produtos utilizados.</p>
     <div id="fichaAviso" class="calc-hint" style="margin:0 0 8px"></div><!-- aviso do sistema de reparo lido do cálculo (memorial.js) -->
     <div class="choice-list" id="fichasList">
+      <!-- Folhas de dados técnicos TEAM FCR (fibra + resina, Rev 2 Nov/19): a ficha do sistema lido no cálculo é marcada sozinha (memorial.js) -->
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="FCR-BC-ST-TDS">
+        <div class="label-info"><div class="label-main">TDS TEAM FCR-BC ST(b) (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono BC + resina ST(b)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="FCR-BC-HT-TDS">
+        <div class="label-info"><div class="label-main">TDS TEAM FCR-BC HT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono BC + resina HT (alta temperatura)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="FCR-QC-ST-TDS">
+        <div class="label-info"><div class="label-main">TDS TEAM FCR-QC ST(b) (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono QC + resina ST(b)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="FCR-QC-HT-TDS">
+        <div class="label-info"><div class="label-main">TDS TEAM FCR-QC HT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono QC + resina HT (alta temperatura)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="FCR-QC-UT-TDS">
+        <div class="label-info"><div class="label-main">TDS TEAM FCR-QC UT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono QC + resina UT (Underwater)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
       <label class="choice">
         <input type="checkbox" name="ficha" value="FCR-ST(b)">
         <div class="label-info"><div class="label-main">FICHA TECNICA - RES-FCR-ST(b)</div><div class="label-sub">Resina padrao (Standard)</div></div>
@@ -311,11 +337,6 @@
       <label class="choice">
         <input type="checkbox" name="ficha" value="FCR-UT-TDS">
         <div class="label-info"><div class="label-main">FCR UT Repair System - TDS (Dez/2022)</div><div class="label-sub">Sistema de reparo Underwater</div></div>
-        <span class="badge badge-gray">Embutido</span>
-      </label>
-      <label class="choice">
-        <input type="checkbox" name="ficha" value="FCR-BC-Qualificacao">
-        <div class="label-info"><div class="label-main">Dados de Qualificação TEAM FCR-BC ST(b) e HT (Ago/2026)</div><div class="label-sub">ASME PCC-2 405 / ISO 24817 - propriedades do sistema de reparo FCR-BC</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
       <label class="choice">
@@ -346,11 +367,6 @@
       <label class="choice">
         <input type="checkbox" name="ficha" value="Resimac-101">
         <div class="label-info"><div class="label-main">Certificação Resimac 101 Metal Repair Paste</div><div class="label-sub">Manufacturer Product Certificate - Sistema de reparo metálico</div></div>
-        <span class="badge badge-gray">Embutido</span>
-      </label>
-      <label class="choice">
-        <input type="checkbox" name="ficha" value="LT2408-127-MantaFibra">
-        <div class="label-info"><div class="label-main">Ficha Técnica - Manta Fibra de Vidro LT-2408 - 1,27</div><div class="label-sub">Tecido Multiaxial PRFV - Manta de Fibra de Vidro E 260g/m²</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
     </div>
@@ -423,7 +439,7 @@
         <div class="field"><label>Vida util do reparo (anos)</label><input type="text" id="cgVida" value="20"></div>
         <div class="field"><label>Garantia contratual (anos)</label><input type="text" id="cgGarantia" value="5">
           <label class="checkbox-inline" style="margin-top:6px"><input type="checkbox" id="cgSemGarantia"> <span style="font-size:12.5px">Serviço sem garantia contratual</span></label>
-          <small class="hint" style="margin-top:2px">Reparo emergencial ou local sem preparo adequado. Preenche "SEM GARANTIA" na vida útil e no Lot No. (sem cálculo); se o serviço tiver vida útil, é só digitar o valor.</small>
+          <small class="hint" style="margin-top:2px">Reparo emergencial ou local sem preparo adequado. Preenche "N/A" na vida útil e "SEM GARANTIA" no Lot No. (sem cálculo); se o serviço tiver vida útil, é só digitar o valor. O certificado passa a se chamar "Certificado de Reparo Compósito" (normas N/A, ABS NÃO) e o book sai sem as seções Projeto e PDA (ABS / Type Approval ISO 24817); o procedimento continua.</small>
         </div>
       </div>
       <small id="memorialNota" class="hint" style="display:none;margin-top:4px"></small>
@@ -682,24 +698,35 @@
   }
 
   // Sem garantia contratual: desabilita o campo de anos e, como em geral esse serviço não tem cálculo, preenche
-  // "SEM GARANTIA" na vida útil e no Lot No. (verde = automático; dá para digitar a vida útil quando houver).
+  // "N/A" na vida útil e "SEM GARANTIA" no Lot No. (verde = automático; dá para digitar a vida útil quando houver).
   // Se já há memorial lido, vida útil e Lot No. do cálculo são mantidos. Ao desmarcar, volta o que havia antes.
   // Restaurar rascunho dispara o evento com detail.restaurando e não mexe nos campos (já vêm do rascunho).
   const semGarantiaEl = document.getElementById('cgSemGarantia');
   if (semGarantiaEl) semGarantiaEl.addEventListener('change', e => {
     document.getElementById('cgGarantia').disabled = semGarantiaEl.checked;
     if (e.detail && e.detail.restaurando) return;
-    const SEM = 'SEM GARANTIA', vida = document.getElementById('cgVida'), serial = document.getElementById('cgSerial');
+    const SEM = 'SEM GARANTIA', NA = 'N/A', vida = document.getElementById('cgVida'), serial = document.getElementById('cgSerial');
+    // Sem garantia o book sai sem Projeto e sem PDA (ABS / Type Approval ISO 24817): o certificado diz N/A e NÃO
+    const normas = document.getElementById('cgNormas'), abs = document.getElementById('cgAbsText');
     const mem = (typeof STATE !== 'undefined' && STATE.memorial && !STATE.memorial.semTexto) ? STATE.memorial : null;
     const aplicar = (el, valor, auto) => { el.value = valor; el.classList.toggle('campo-sincronizado', auto); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    // A descrição do certificado não cita a PDA (o book sai sem ela): tira o trecho "- PDA ... Venc. ..." e devolve ao desmarcar
+    const descEl = document.getElementById('cgDescricao');
+    const semPda = s => s.replace(/\s*-\s*PDA\b.*$/i, '').trim();
     if (semGarantiaEl.checked) {
-      semGarantiaEl.dataset.antes = JSON.stringify({ vida: vida.value, serial: serial.value });
-      if (!(mem && mem.vida)) aplicar(vida, SEM, true);
+      semGarantiaEl.dataset.antes = JSON.stringify({ vida: vida.value, serial: serial.value, normas: normas.value, abs: abs.value, desc: descEl.value });
+      if (semPda(descEl.value) !== descEl.value) aplicar(descEl, semPda(descEl.value), descEl.classList.contains('campo-sincronizado'));
+      if (!(mem && mem.vida)) aplicar(vida, NA, true);
       if (!(mem && serial.value.trim())) aplicar(serial, SEM, true);
+      aplicar(normas, 'N/A', false);
+      aplicar(abs, 'NÃO', false);
     } else {
       let antes = null; try { antes = JSON.parse(semGarantiaEl.dataset.antes || 'null'); } catch (_) {}
-      if (vida.value === SEM) aplicar(vida, (antes && antes.vida !== SEM && antes.vida) || '20', false);
+      if (vida.value === NA || vida.value === SEM) aplicar(vida, (antes && antes.vida !== NA && antes.vida !== SEM && antes.vida) || '20', false);
       if (serial.value === SEM) aplicar(serial, (antes && antes.serial !== SEM && antes.serial) || '', false);
+      if (normas.value === 'N/A') aplicar(normas, (antes && antes.normas && antes.normas !== 'N/A' && antes.normas) || 'ISO 24817:2017', false);
+      if (abs.value === 'NÃO') aplicar(abs, (antes && antes.abs && antes.abs !== 'NÃO' && antes.abs) || 'SIM', false);
+      if (antes && antes.desc && descEl.value === semPda(antes.desc) && antes.desc !== descEl.value) aplicar(descEl, antes.desc, descEl.classList.contains('campo-sincronizado'));
     }
   });
 
@@ -839,7 +866,9 @@
     let desc = 'REALIZADO REFORÇO ESTRUTURAL COM FIBRA DE CARBONO EM LINHA DE';
     if (linha) desc += ' ' + linha;
     if (jotunMarcado) desc += ' E APLICAÇÃO DE JOTUN JOTACHAR JF750 XT COMP A+B.';
-    if (pdaNum) {
+    // Sem garantia o book não leva a PDA, então a descrição não a cita
+    const semGar = !!(document.getElementById('cgSemGarantia') || {}).checked;
+    if (pdaNum && !semGar) {
       desc += '- PDA ' + pdaNum + ' Venc.';
       if (vencimento) desc += ' ' + vencimento;
       desc += '.';

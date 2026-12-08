@@ -323,19 +323,20 @@ function updateStatus() {
   if (tec.length) count++;
   document.querySelector('aside li:nth-child(12) a').classList.toggle('done', tec.length > 0);
   $('statusCount').textContent = count;
+  const sem = semGarantiaAtivo(); // sem garantia: book sem Projeto e sem PDA
   let pages = 3;
-  for (let i = 1; i <= 10; i++) pages += 1;
-  for (const k of ['ss', 'rdo', 'rel', 'rdi', 'mem', 'arpt']) if (STATE.uploads[k]) pages += 2;
+  pages += secoesDoBook().length;
+  for (const k of ['ss', 'rdo', 'rel', 'rdi', 'mem', 'arpt']) if (STATE.uploads[k] && !(sem && k === 'mem')) pages += 2;
   if (proc) pages += 21;
   pages += document.querySelectorAll('input[name=procExtra]:checked').length * 21;
   pages += fichas.length * 4;
-  pages += pdas.length * 3;
+  if (!sem) pages += pdas.length * 3;
   if (cgOk) pages += 2;
   pages += tec.length * 1.5;
   $('totalPages').innerHTML = '- estimativa: <strong>' + Math.round(pages) + '</strong> paginas';
 }
 ['capaElab', 'tagEquip', 'cgCliente', 'cgTag'].forEach(id => $(id).addEventListener('input', updateStatus));
-document.querySelectorAll('input[name=proc],input[name=procExtra],input[name=ficha],input[name=pda]').forEach(el => el.addEventListener('change', updateStatus));
+document.querySelectorAll('input[name=proc],input[name=procExtra],input[name=ficha],input[name=pda],#cgSemGarantia').forEach(el => el.addEventListener('change', updateStatus));
 document.querySelectorAll('.nav-link').forEach(a => {
   a.addEventListener('click', e => {
     document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
@@ -398,7 +399,7 @@ async function gerarPDF(semConfirmar) {
 
     // Certificado separado (2 páginas; no complemento PPCI: composito + PPCI, 4 páginas)
     const plaqueta = (($('cgPlaqueta') || {}).value || '').trim();
-    const certNome = 'Certificado de Conformidade REP-' + (plaqueta || 'sem-plaqueta') + (STATE.bookBase ? ' (Composito + PPCI)' : '') + '.pdf';
+    const certNome = (semGarantiaAtivo() ? 'Certificado de Reparo Compósito REP-' : 'Certificado de Conformidade REP-') + (plaqueta || 'sem-plaqueta') + (STATE.bookBase ? ' (Composito + PPCI)' : '') + '.pdf';
     const certBlob = await montarCertificado();
     const certUrl = URL.createObjectURL(certBlob);
     setTimeout(() => {
@@ -1072,42 +1073,52 @@ async function montarDatabook() {
 
   await desenhaCapa(pdf, fontReg, fontBold, logoTeamPng, docNum, bgImg, sfImg, hdrImg, strip);
   await desenhaContracapa(pdf, fontReg, fontBold, logoTeamPng, docNum, tag);
+  // Serviço sem garantia: o book sai sem Projeto (4) e sem PDA (7: ABS + Type Approval ISO 24817);
+  // as demais seções são renumeradas em sequência (a marca TeamSecao continua a numeração original).
+  const S = {};
+  secoesDoBook().forEach(s => { S[s.canon] = s; });
+  const sep = c => desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, String(c), S[c].titulo, String(S[c].num));
+
   await desenhaIndice(pdf, fontReg, fontBold, logoTeamPng, docNum);
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '1', 'SOLICITAÇÃO DE SERVIÇO');
+  await sep(1);
   if (STATE.uploads.ss) await anexarPdf(pdf, STATE.uploads.ss);
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '2', 'RELATÓRIO DIÁRIO DE OPERAÇÕES');
+  await sep(2);
   if (STATE.uploads.rdo) await anexarPdf(pdf, STATE.uploads.rdo);
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '3', 'RELATÓRIO DE EXECUÇÃO E REGISTRO DE INSTALAÇÃO');
+  await sep(3);
   if (STATE.uploads.rel) await anexarPdf(pdf, STATE.uploads.rel);
   if (STATE.uploads.rdi) await anexarPdf(pdf, STATE.uploads.rdi);
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '4', 'PROJETO');
-  if (STATE.uploads.mem) await anexarPdf(pdf, STATE.uploads.mem);
+  if (S[4]) {
+    await sep(4);
+    if (STATE.uploads.mem) await anexarPdf(pdf, STATE.uploads.mem);
+  }
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '5', 'PROCEDIMENTOS');
+  await sep(5);
   const proc = document.querySelector('input[name=proc]:checked');
   if (proc) await anexarPdf(pdf, b64ToBytes(procedimentos[proc.value]));
   for (const c of document.querySelectorAll('input[name=procExtra]:checked')) await anexarPdf(pdf, b64ToBytes(procedimentos[c.value]));
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '6', 'FICHA TÉCNICA');
+  await sep(6);
   for (const c of document.querySelectorAll('input[name=ficha]:checked')) {
     await anexarPdf(pdf, b64ToBytes(fichas[c.value]));
   }
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '7', 'PDA');
-  for (const c of document.querySelectorAll('input[name=pda]:checked')) {
-    await anexarPdf(pdf, b64ToBytes(pda[c.value]));
+  if (S[7]) {
+    await sep(7);
+    for (const c of document.querySelectorAll('input[name=pda]:checked')) {
+      await anexarPdf(pdf, b64ToBytes(pda[c.value]));
+    }
   }
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '8', 'AVALIAÇÃO DE RISCO DO REPARO');
+  await sep(8);
   if (STATE.uploads.arpt) await anexarPdf(pdf, STATE.uploads.arpt);
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '9', 'CERTIFICADO DE GARANTIA');
+  await sep(9);
   await desenhaCertificadoGarantia(pdf, fontReg, fontBold, logoTeamPng);
 
-  await desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, '10', 'CERTIFICADOS DE QUALIFICAÇÃO DOS TÉCNICOS');
+  await sep(10);
   for (const cb of document.querySelectorAll('.tec-check:checked')) {
     const nome = cb.dataset.nome;
     const sel = document.querySelector('.tec-cert[data-nome="' + cssEscape(nome) + '"]');
@@ -1579,18 +1590,7 @@ async function desenhaIndice(pdf, fontReg, fontBold, logoTeamPng, docNum) {
   const label = 'INDEX';
   page.drawText(label, { x: (PAGE_W - fontBold.widthOfTextAtSize(label, 14)) / 2, y: PAGE_H - 130, size: 14, font: fontBold, color: BLACK });
 
-  const itens = [
-    ['1', 'SOLICITAÇÃO DE SERVIÇO'],
-    ['2', 'RELATÓRIO DIÁRIO DE OPERAÇÕES'],
-    ['3', 'RELATÓRIO DE EXECUÇÃO E REGISTRO DE INSTALAÇÃO'],
-    ['4', 'PROJETO'],
-    ['5', 'PROCEDIMENTOS'],
-    ['6', 'FICHA TÉCNICA'],
-    ['7', 'PDA'],
-    ['8', 'AVALIAÇÃO DE RISCO DO REPARO'],
-    ['9', 'CERTIFICADO DE GARANTIA'],
-    ['10', 'CERTIFICADOS DE QUALIFICAÇÃO DOS TÉCNICOS'],
-  ];
+  const itens = secoesDoBook().map(s => [String(s.num), s.titulo]);
   let y = PAGE_H - 175;
   for (const [n, lbl] of itens) {
     page.drawText(n, { x: MARGIN + 30, y, size: 13, font: fontBold, color: BLACK });
@@ -1599,13 +1599,40 @@ async function desenhaIndice(pdf, fontReg, fontBold, logoTeamPng, docNum) {
   }
 }
 
-async function desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, num, titulo) {
+// Serviço sem garantia contratual (checkbox da etapa 11): book e certificado simplificados
+function semGarantiaAtivo() {
+  const el = $('cgSemGarantia');
+  return !!(el && el.checked);
+}
+
+// Seções do book, na ordem. 'canon' = numeração original (gravada na marca TeamSecao, usada pela importação
+// do book); 'num' = numeração exibida (sequencial). Sem garantia: sem Projeto (4) e sem PDA (7).
+function secoesDoBook() {
+  const sem = semGarantiaAtivo();
+  // (função, e não const no topo do arquivo, porque updateStatus() roda na carga, antes desta linha)
+  return [
+    [1, 'SOLICITAÇÃO DE SERVIÇO'],
+    [2, 'RELATÓRIO DIÁRIO DE OPERAÇÕES'],
+    [3, 'RELATÓRIO DE EXECUÇÃO E REGISTRO DE INSTALAÇÃO'],
+    [4, 'PROJETO'],
+    [5, 'PROCEDIMENTOS'],
+    [6, 'FICHA TÉCNICA'],
+    [7, 'PDA'],
+    [8, 'AVALIAÇÃO DE RISCO DO REPARO'],
+    [9, 'CERTIFICADO DE GARANTIA'],
+    [10, 'CERTIFICADOS DE QUALIFICAÇÃO DOS TÉCNICOS'],
+  ]
+    .filter(([c]) => !(sem && (c === 4 || c === 7)))
+    .map(([c, t], i) => ({ canon: c, titulo: (sem && c === 9) ? 'CERTIFICADO DE REPARO COMPÓSITO' : t, num: i + 1 }));
+}
+
+async function desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, num, titulo, numExibido = num) {
   const page = pdf.addPage([PAGE_W, PAGE_H]);
   page.node.set(PDFName.of(SECAO_MARK), PDFNumber.of(Number(num)));
   desenhaCabecalhoRodape(page, fontReg, fontBold, logoTeamPng, docNum);
 
   // Section number + title at top-left below header, TEAM_BLUE bold
-  page.drawText(num + '  ' + titulo, { x: MARGIN, y: PAGE_H - 120, size: 13, font: fontBold, color: TEAM_BLUE });
+  page.drawText(numExibido + '  ' + titulo, { x: MARGIN, y: PAGE_H - 120, size: 13, font: fontBold, color: TEAM_BLUE });
 
   // "PAGINA EM BRANCO" centered
   const pb = 'PÁGINA EM BRANCO';
@@ -1616,6 +1643,8 @@ async function desenhaSeparador(pdf, fontReg, fontBold, logoTeamPng, docNum, num
 // normas, PFP). Chaves = ids dos campos (cgData, cgDescricao, cgNormas, cgPfpEsp, cgPfpComp) e 'pfp'.
 async function desenhaCertificadoGarantia(pdf, fontReg, fontBold, logoTeamPng, ov = {}) {
   const val = id => (ov[id] !== undefined ? ov[id] : (($(id) || {}).value || ''));
+  // Reparo emergencial / local sem preparo adequado: sem garantia, mas com a vida útil projetada
+  const semGarantiaCert = ov.semGarantia !== undefined ? ov.semGarantia : semGarantiaAtivo();
 
   function gerarCertif() {
     const data = val('cgData');
@@ -1643,7 +1672,8 @@ async function desenhaCertificadoGarantia(pdf, fontReg, fontBold, logoTeamPng, o
     pg.drawText('Página ' + pageNum + ' de 2', { x: fx, y: HY + 6, size: 8.5, font: fontReg, color: BLACK });
     const titleY = HY - 28;
     pg.drawRectangle({ x: MARGIN, y: titleY, width: PAGE_W - 2 * MARGIN, height: 25, borderColor: BLACK, borderWidth: 0.8, color: rgb(1, 1, 1) });
-    const t = 'CERTIFICADO DE CONFORMIDADE DE REPARO COMPÓSITO';
+    // Sem garantia: na página 1 o título é "CERTIFICADO DE REPARO COMPÓSITO" (a 2 mantém o título padrão)
+    const t = (pageNum === '1' && semGarantiaCert) ? 'CERTIFICADO DE REPARO COMPÓSITO' : 'CERTIFICADO DE CONFORMIDADE DE REPARO COMPÓSITO';
     pg.drawText(t, { x: (PAGE_W - fontBold.widthOfTextAtSize(t, 12)) / 2, y: titleY + 7, size: 12, font: fontBold, color: BLACK });
     return titleY;
   }
@@ -1715,8 +1745,7 @@ async function desenhaCertificadoGarantia(pdf, fontReg, fontBold, logoTeamPng, o
   }
   y -= 8;
 
-  // Reparo emergencial / local sem preparo adequado: sem garantia, mas com a vida útil projetada
-  const semGarantia = ov.semGarantia !== undefined ? ov.semGarantia : !!($('cgSemGarantia') && $('cgSemGarantia').checked);
+  const semGarantia = semGarantiaCert;
   const termsLabel = 'Termos/Especificações: ';
   const termsBody = 'Serviço projetado e calculado em atendimento às normas regulamentadoras e às condições de projeto dos equipamentos, especificado pelo cliente. Atestamos para devidos fins que o serviço de instalação do projeto desenvolvido pela Team Industrial Services - Ltda, entre as condições de temperatura e pressão de operação e projeto informados, se apresenta eficaz ' + (semGarantia ? 'e sem garantia contratual' + (/^\d/.test((val('cgVida') || '').trim()) ? ', permanecendo válida a vida útil do reparo projetada.' : '.') : 'e com garantia contratual dentro do período de ' + anosTxt(val('cgGarantia') || '5') + ' a partir da data de instalação.') + ' Para futuras revalidações e recertificações de reparos realizados é necessário que um técnico Team avalie o estado do reparo no local da execução (In loco) do mesmo.';
   const lbW9 = fontBold.widthOfTextAtSize(termsLabel, 9);

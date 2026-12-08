@@ -178,6 +178,21 @@ function _avisoFuro(h, d) {
   else { h.classList.add('neutro'); h.textContent = 'cálculo: sem furo (' + d.tipoDefeito + ')'; }
 }
 
+// Sistema de reparo lido do cálculo -> folha de dados técnicos (TDS) correspondente na etapa 8
+const FICHA_DO_SISTEMA = {
+  'FCR-BC ST(b)': 'FCR-BC-ST-TDS', 'FCR-BC HT': 'FCR-BC-HT-TDS',
+  'FCR-QC ST(b)': 'FCR-QC-ST-TDS', 'FCR-QC HT': 'FCR-QC-HT-TDS', 'FCR-QC UT': 'FCR-QC-UT-TDS',
+};
+
+// Marca a TDS do sistema lido. Troca a que o próprio sistema marcou antes (data-auto); o que o usuário marcou à mão fica.
+function selecionarFichaDoSistema(sistema) {
+  const valor = FICHA_DO_SISTEMA[sistema];
+  const marcar = (el, on) => { if (el.checked !== on) { el.checked = on; el.dispatchEvent(new Event('change', { bubbles: true })); } };
+  document.querySelectorAll('input[name="ficha"][data-auto="1"]').forEach(el => { if (el.value !== valor) { marcar(el, false); delete el.dataset.auto; } });
+  const alvo = valor && document.querySelector('input[name="ficha"][value="' + valor + '"]');
+  if (alvo && !alvo.checked) { alvo.dataset.auto = '1'; marcar(alvo, true); }
+}
+
 // Reescreve o texto de comparação embaixo de cada campo, de acordo com o memorial atual e o que está digitado
 function atualizarComparacaoMemorial() {
   const d = STATE.memorial;
@@ -185,7 +200,7 @@ function atualizarComparacaoMemorial() {
   const fa = document.getElementById('fichaAviso');
   if (fa) {
     fa.style.display = d && d.sistema ? 'block' : 'none';
-    fa.textContent = d && d.sistema ? 'ℹ no cálculo: ' + d.sistema + ' — confira as fichas técnicas marcadas' : '';
+    fa.textContent = d && d.sistema ? 'ℹ no cálculo: ' + d.sistema + (FICHA_DO_SISTEMA[d.sistema] ? ' — TDS ' + d.sistema + ' marcada automaticamente; confira as demais fichas' : ' — não há TDS deste sistema na lista; confira as fichas técnicas marcadas') : '';
   }
   for (const c of MEM_CAMPOS) {
     const h = _hintDoCampo(c.id);
@@ -264,6 +279,7 @@ async function lerMemorialParaCertificado(fonte, { preencher = true } = {}) {
       if (sempre || !el.value.trim() || el.classList.contains('campo-sincronizado')) _preencherCampo(c.id, valor);
     }
     if (d.sistema) lidos.push('sistema de reparo ' + d.sistema);
+    if (preencher) selecionarFichaDoSistema(d.sistema);
     if (d.furo) lidos.push(d.furo === 'SIM' ? 'HÁ FURO no cálculo (' + d.tipoDefeito + ')' : 'sem furo (' + d.tipoDefeito + ')');
     if (!lidos.length) mostrar('Não encontrei os dados do cálculo no memorial (modelo não reconhecido): preencha manualmente.', true);
     else mostrar((preencher ? 'Lido do memorial' : 'Memorial') + (d.modelo ? ' (modelo ' + d.modelo + ')' : '') + ': ' + lidos.join(' · ') + '. Os campos continuam editáveis; embaixo de cada um aparece o valor do cálculo.'
@@ -284,6 +300,8 @@ function reanalisarMemorial() {
 (function () {
   const memFile = document.getElementById('memFile');
   if (memFile) memFile.addEventListener('change', () => { const f = memFile.files[0]; if (f) lerMemorialParaCertificado(f); });
+  // marcou/desmarcou uma ficha à mão: deixa de ser "automática" (um novo memorial não a troca mais)
+  document.querySelectorAll('input[name="ficha"]').forEach(el => el.addEventListener('change', e => { if (e.isTrusted) delete el.dataset.auto; }));
   // recompara enquanto o usuário edita os campos (TAG do certificado é espelhada da contracapa: espera a sincronização)
   const atualizar = () => setTimeout(atualizarComparacaoMemorial, 0);
   [...MEM_CAMPOS.map(c => c.id), 'tagEquip'].forEach(id => {
