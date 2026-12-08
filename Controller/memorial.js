@@ -300,6 +300,20 @@ function reanalisarMemorial() {
 (function () {
   const memFile = document.getElementById('memFile');
   if (memFile) memFile.addEventListener('change', () => { const f = memFile.files[0]; if (f) lerMemorialParaCertificado(f); });
+  // TDS do sistema (fibra + resina) marca junto a ficha técnica da resina (mesma resina: ST(b) -> FCR-ST(b), HT -> FCR-HT, UT -> FCR-UT).
+  // Vale para clique manual e para a seleção automática (que dispara 'change'); ao desmarcar, a resina só sai se nenhuma outra TDS dela sobrar marcada.
+  const resinaDaTds = v => ({ ST: 'FCR-ST(b)', HT: 'FCR-HT', UT: 'FCR-UT-TDS' })[(/^FCR-(?:BC|QC)-(ST|HT|UT)-TDS$/.exec(v) || [])[1]];
+  document.querySelectorAll('input[name="ficha"]').forEach(el => {
+    const resina = resinaDaTds(el.value);
+    if (!resina) return;
+    el.addEventListener('change', () => {
+      const alvo = document.querySelector('input[name="ficha"][value="' + resina + '"]');
+      if (!alvo) return;
+      const outras = [...document.querySelectorAll('input[name="ficha"]:checked')].filter(o => o !== el && resinaDaTds(o.value) === resina);
+      const marcar = el.checked || outras.length > 0;
+      if (alvo.checked !== marcar) { alvo.checked = marcar; alvo.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+  });
   // marcou/desmarcou uma ficha à mão: deixa de ser "automática" (um novo memorial não a troca mais)
   document.querySelectorAll('input[name="ficha"]').forEach(el => el.addEventListener('change', e => { if (e.isTrusted) delete el.dataset.auto; }));
   // recompara enquanto o usuário edita os campos (TAG do certificado é espelhada da contracapa: espera a sincronização)
