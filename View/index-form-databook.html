@@ -298,15 +298,11 @@
     <p class="hint">Selecione uma ou mais fichas tecnicas dos produtos utilizados.</p>
     <div id="fichaAviso" class="calc-hint" style="margin:0 0 8px"></div><!-- aviso do sistema de reparo lido do cálculo (memorial.js) -->
     <div class="choice-list" id="fichasList">
-      <!-- Folhas de dados técnicos TEAM FCR (fibra + resina, Rev 2 Nov/19): a ficha do sistema lido no cálculo é marcada sozinha (memorial.js) -->
+      <!-- Por resina: TDS do sistema (fibra + resina, Rev 2 Nov/19) e, embaixo, a ficha técnica da resina; marcar a TDS marca a ficha junto (memorial.js), e o sistema lido no cálculo é marcado sozinho -->
+      <p class="hint" style="margin:12px 0 4px"><strong>Resina ST(b)</strong></p>
       <label class="choice">
         <input type="checkbox" name="ficha" value="FCR-BC-ST-TDS">
         <div class="label-info"><div class="label-main">TDS TEAM FCR-BC ST(b) (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono BC + resina ST(b) - marca junto a ficha da resina FCR-ST(b)</div></div>
-        <span class="badge badge-gray">Embutido</span>
-      </label>
-      <label class="choice">
-        <input type="checkbox" name="ficha" value="FCR-BC-HT-TDS">
-        <div class="label-info"><div class="label-main">TDS TEAM FCR-BC HT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono BC + resina HT (alta temperatura) - marca junto a ficha da resina FCR-HT</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
       <label class="choice">
@@ -314,31 +310,42 @@
         <div class="label-info"><div class="label-main">TDS TEAM FCR-QC ST(b) (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono QC + resina ST(b) - marca junto a ficha da resina FCR-ST(b)</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
+      <label class="choice" style="margin-left:26px">
+        <input type="checkbox" name="ficha" value="FCR-ST(b)">
+        <div class="label-info"><div class="label-main">FICHA TECNICA - RES-FCR-ST(b)</div><div class="label-sub">Resina padrao (Standard)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      
+      <p class="hint" style="margin:12px 0 4px"><strong>Resina HT (alta temperatura)</strong></p>
+      <label class="choice">
+        <input type="checkbox" name="ficha" value="FCR-BC-HT-TDS">
+        <div class="label-info"><div class="label-main">TDS TEAM FCR-BC HT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono BC + resina HT (alta temperatura) - marca junto a ficha da resina FCR-HT</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
       <label class="choice">
         <input type="checkbox" name="ficha" value="FCR-QC-HT-TDS">
         <div class="label-info"><div class="label-main">TDS TEAM FCR-QC HT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono QC + resina HT (alta temperatura) - marca junto a ficha da resina FCR-HT</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
+      <label class="choice" style="margin-left:26px">
+        <input type="checkbox" name="ficha" value="FCR-HT">
+        <div class="label-info"><div class="label-main">FICHA TECNICA - RES-FCR-HT</div><div class="label-sub">Resina alta temperatura (High Temp)</div></div>
+        <span class="badge badge-gray">Embutido</span>
+      </label>
+      
+      <p class="hint" style="margin:12px 0 4px"><strong>Resina UT (Underwater)</strong></p>
       <label class="choice">
         <input type="checkbox" name="ficha" value="FCR-QC-UT-TDS">
         <div class="label-info"><div class="label-main">TDS TEAM FCR-QC UT (Rev 2 Nov/19)</div><div class="label-sub">Fibra de carbono QC + resina UT (Underwater) - marca junto a ficha da resina FCR UT (TDS)</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
-      <label class="choice">
-        <input type="checkbox" name="ficha" value="FCR-ST(b)">
-        <div class="label-info"><div class="label-main">FICHA TECNICA - RES-FCR-ST(b)</div><div class="label-sub">Resina padrao (Standard)</div></div>
-        <span class="badge badge-gray">Embutido</span>
-      </label>
-      <label class="choice">
-        <input type="checkbox" name="ficha" value="FCR-HT">
-        <div class="label-info"><div class="label-main">FICHA TECNICA - RES-FCR-HT</div><div class="label-sub">Resina alta temperatura (High Temp)</div></div>
-        <span class="badge badge-gray">Embutido</span>
-      </label>
-      <label class="choice">
+      <label class="choice" style="margin-left:26px">
         <input type="checkbox" name="ficha" value="FCR-UT-TDS">
         <div class="label-info"><div class="label-main">FCR UT Repair System - TDS (Dez/2022)</div><div class="label-sub">Sistema de reparo Underwater</div></div>
         <span class="badge badge-gray">Embutido</span>
       </label>
+      
+      <p class="hint" style="margin:12px 0 4px"><strong>Certificados e outras fichas</strong></p>
       <label class="choice">
         <input type="checkbox" name="ficha" value="Jotun-Jotachar-2027-02">
         <div class="label-info"><div class="label-main">Certificado Jotun Jotachar (Reval. 12/02/2027 e 13/02/2027)</div><div class="label-sub">PPCI - Jotachar JF750 XT - lote anterior (Comp. A lote 3813058, Comp. B lote 3813298)</div></div>
